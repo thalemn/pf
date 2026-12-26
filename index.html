@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planet Fitness Upper Body Routine</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            pf: {
+              purple: '#5B2A86',
+              purpleDark: '#441d66',
+              purpleLight: '#7b43ad',
+              gold: '#F5C400',
+              goldDark: '#d4a800',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar & smooth transitions */
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    @keyframes flashGreen {
+      0%, 100% { background-color: transparent; }
+      50% { background-color: rgba(16, 185, 129, 0.25); }
+    }
+    .timer-flash {
+      animation: flashGreen 0.6s ease-in-out 4;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen pb-24">
+
+  <!-- Sticky Top Progress & Controls Bar -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-3xl mx-auto px-4 py-3">
+      <div class="flex items-center justify-between gap-3 mb-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-pf-gold shrink-0"></span>
+          <span id="progress-text" class="text-sm font-bold tracking-tight truncate">0 / 18 steps complete</span>
+          <span id="progress-percent" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-pf-purple dark:bg-purple-900/50 dark:text-purple-200">0%</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Theme Toggle Button -->
+          <button id="theme-toggle" type="button" aria-label="Toggle light/dark theme"
+            class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+            <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5"></circle>
+              <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+            </svg>
+            <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+          <!-- Reset Workout Button -->
+          <button id="reset-workout-btn" type="button"
+            class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-600 dark:bg-slate-800 dark:hover:bg-red-950/60 dark:hover:text-red-300 border border-slate-200 dark:border-slate-700 transition">
+            Reset Workout
+          </button>
+        </div>
+      </div>
+      <!-- Progress Bar -->
+      <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+        <div id="progress-bar" class="h-full bg-gradient-to-r from-pf-purple to-pf-gold transition-all duration-300 ease-out" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Reset Confirmation Modal (No confirm()/alert()) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700">
+      <h3 class="text-lg font-bold mb-2">Start a Fresh Session?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-300 mb-5">
+        This will clear all checkmarks for your next workout. Your saved custom weights and reps will stay intact.
+      </p>
+      <div class="flex justify-end gap-3">
+        <button id="cancel-reset-btn" type="button"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">
+          Cancel
+        </button>
+        <button id="confirm-reset-btn" type="button"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-pf-purple hover:bg-pf-purpleDark text-white transition">
+          Clear Checkmarks
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="max-w-3xl mx-auto px-4 pt-6 space-y-6">
+
+    <!-- 1. Hero Header -->
+    <section class="rounded-3xl bg-gradient-to-br from-pf-purple to-pf-purpleDark text-white p-6 shadow-lg relative overflow-hidden">
+      <div class="relative z-10">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-pf-gold text-xs font-bold uppercase tracking-wider mb-3">
+          <span>Every-Other-Day Schedule</span>
+          <span>•</span>
+          <span>~45–50 Min</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+          Planet Fitness Upper Body Routine
+        </h1>
+        <p class="text-purple-100 text-sm mt-2">
+          Elliptical neurotension warm-up + 5 upper-body machines + recovery stretches.
+        </p>
+        <p id="last-completed-badge" class="hidden mt-3 text-xs font-medium text-pf-gold bg-black/20 inline-block px-3 py-1 rounded-lg"></p>
+      </div>
+      <!-- Subtle decorative accent -->
+      <div class="absolute -right-10 -bottom-10 w-44 h-44 rounded-full bg-pf-gold/10 blur-2xl pointer-events-none"></div>
+    </section>
+
+    <!-- Expandable L4 Safety & Posture Reminder -->
+    <section class="rounded-2xl border border-amber-300/80 dark:border-amber-500/40 bg-amber-50/90 dark:bg-amber-950/30 shadow-sm overflow-hidden">
+      <button id="l4-toggle-btn" type="button" aria-expanded="true"
+        class="w-full flex items-center justify-between px-4 py-3.5 text-left font-bold text-amber-900 dark:text-amber-200 hover:bg-amber-100/60 dark:hover:bg-amber-900/20 transition">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+          </svg>
+          <span class="text-sm sm:text-base">L4 Safety &amp; Posture Reminder</span>
+        </div>
+        <svg id="l4-chevron" class="w-5 h-5 transition-transform duration-200 rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+        </svg>
+      </button>
+      <div id="l4-content" class="px-4 pb-4 pt-1 text-sm text-amber-950 dark:text-amber-100/90 space-y-2 border-t border-amber-200/70 dark:border-amber-800/40">
+        <ul class="space-y-1.5 list-disc list-inside">
+          <li><strong>Anchor both feet flat</strong> on the floor (no tucked feet or lifted heels).</li>
+          <li><strong>Keep back/chest supported</strong> against pads and exhale on the effort.</li>
+          <li><strong>Stop immediately</strong> if any position triggers radiating discomfort, tingling, or numbness down the right leg.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2. Section 1: Elliptical Warm-Up -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div class="p-5">
+        <div class="flex items-start justify-between gap-4 mb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-pf-purple dark:text-pf-gold">Section 1 • 15–20 Minutes</span>
+            <h2 class="text-xl font-bold mt-0.5">Elliptical Warm-Up</h2>
+          </div>
+          <!-- Elliptical Complete Checkbox -->
+          <label class="flex items-center gap-2.5 cursor-pointer select-none px-3.5 py-2 rounded-xl border-2 transition"
+            id="elliptical-check-label">
+            <input type="checkbox" id="elliptical-done" class="w-5 h-5 accent-pf-purple rounded cursor-pointer" />
+            <span class="text-sm font-bold">Done</span>
+          </label>
+        </div>
+
+        <!-- Elliptical Countdown Timer -->
+        <div id="elliptical-timer-card" class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 p-4 mb-4 transition">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div id="elliptical-display" class="text-4xl font-extrabold tabular-nums tracking-tight text-pf-purple dark:text-pf-gold">
+                20:00
+              </div>
+              <div class="flex flex-col gap-1">
+                <button type="button" data-elliptical-preset="1200"
+                  class="elliptical-preset text-xs font-semibold px-2.5 py-1 rounded-lg bg-pf-purple text-white transition">
+                  20:00 Ideal
+                </button>
+                <button type="button" data-elliptical-preset="900"
+                  class="elliptical-preset text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600 transition">
+                  15:00 Min
+                </button>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="elliptical-start-pause" type="button"
+                class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl text-sm font-bold bg-pf-purple hover:bg-pf-purpleDark text-white shadow-sm transition">
+                Start
+              </button>
+              <button id="elliptical-reset" type="button"
+                class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-200 hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 transition">
+                Reset
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-sm text-slate-600 dark:text-slate-300 bg-purple-50/70 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-900/40 rounded-xl px-3.5 py-2.5">
+          <strong class="text-pf-purple dark:text-purple-300">Form cue:</strong> Smooth moderate pace to ease right-side L4 neurotension; stand tall with a slight bend in the knees and avoid hunching over the handles.
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. Section 2: Upper-Body Machines -->
+    <section class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-pf-purple dark:text-pf-gold">Section 2 • 5 Machines</span>
+          <h2 class="text-xl font-bold mt-0.5">Upper-Body Strength</h2>
+        </div>
+        <span class="text-xs text-slate-500 dark:text-slate-400">Tap weights to edit • Auto-saved</span>
+      </div>
+
+      <!-- Inline Sticky-ish Rest Timer Bar -->
+      <div id="rest-timer-card" class="sticky top-[68px] z-30 rounded-2xl bg-slate-900 dark:bg-slate-800 text-white p-3.5 shadow-lg border border-slate-700 transition">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-pf-gold">Rest Timer</span>
+            <span id="rest-display" class="text-2xl font-extrabold tabular-nums">01:00</span>
+          </div>
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <button type="button" data-rest-preset="60"
+              class="rest-preset px-3 py-1.5 rounded-lg text-xs font-bold bg-pf-purple hover:bg-pf-purpleLight text-white transition">
+              60s
+            </button>
+            <button type="button" data-rest-preset="90"
+              class="rest-preset px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white transition">
+              90s
+            </button>
+            <button id="rest-start-pause" type="button"
+              class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-pf-gold hover:bg-pf-goldDark text-slate-950 transition">
+              Start
+            </button>
+            <button id="rest-reset" type="button"
+              class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-slate-200 transition">
+              Reset
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Machines Container (Rendered dynamically by JS) -->
+      <div id="machines-list" class="space-y-4"></div>
+    </section>
+
+    <!-- 4. Section 3: Cool-Down & Recovery -->
+    <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm p-5">
+      <div class="mb-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-pf-purple dark:text-pf-gold">Section 3 • 3–5 Minutes</span>
+        <h2 class="text-xl font-bold mt-0.5">Cool-Down &amp; Recovery</h2>
+      </div>
+      <div id="cooldown-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- 5. Session Complete Banner (Hidden until all steps checked) -->
+    <section id="complete-banner" class="hidden rounded-3xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-6 shadow-xl text-center">
+      <div class="text-3xl mb-2">🎉</div>
+      <h2 class="text-2xl font-extrabold tracking-tight">Workout Complete!</h2>
+      <p class="text-emerald-50 text-sm sm:text-base mt-1.5 font-medium">
+        Take tomorrow off for recovery—see you in 48 hours.
+      </p>
+      <p id="complete-timestamp" class="text-xs text-emerald-100/80 mt-2"></p>
+    </section>
+
+    <!-- Double Progression Reminder Footer -->
+    <footer class="rounded-2xl bg-slate-100 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 p-4 text-sm text-slate-600 dark:text-slate-300">
+      <p>
+        <strong class="text-slate-900 dark:text-slate-100">Double Progression Tip:</strong>
+        Once <strong>3 × 10</strong> feels solid with 1–2 reps in reserve, work up to <strong>3 × 12</strong> at the current weight. On the next session, bump the pin up by one increment and drop back to 3 × 8–10.
+      </p>
+    </footer>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // DATA & CONFIGURATION
+    // =========================================================================
+    const STORAGE_KEY = 'pf_upper_body_checklist_v1';
+
+    const DEFAULT_MACHINES = [
+      {
+        id: 'chest-press',
+        order: 1,
+        name: 'Chest Press',
+        defaultWeight: 20,
+        defaultReps: '3 × 10',
+        rest: '60–90s',
+        cue: "Handles at mid-chest; back & shoulder blades pressed firmly into pad; feet flat; don't lock elbows."
+      },
+      {
+        id: 'lat-pulldown',
+        order: 2,
+        name: 'Lat Pulldown',
+        defaultWeight: 30,
+        defaultReps: '3 × 10',
+        rest: '60–90s',
+        cue: 'Pull bar to upper chest/collarbone leading with elbows; stay upright with minimal lean back; exhale on the pull.'
+      },
+      {
+        id: 'seated-row',
+        order: 3,
+        name: 'Seated Row',
+        defaultWeight: 15,
+        defaultReps: '3 × 10',
+        rest: '60–90s',
+        cue: 'Chest tall and pressed steadily against pad; squeeze shoulder blades together without rocking torso; feet flat.'
+      },
+      {
+        id: 'bicep-curl',
+        order: 4,
+        name: 'Bicep Curl',
+        defaultWeight: 20,
+        defaultReps: '3 × 10',
+        rest: '60s',
+        cue: 'Upper arms glued to angled pad; avoid shrugging shoulders; controlled 2–3s lowering.'
+      },
+      {
+        id: 'tricep-extension',
+        order: 5,
+        name: 'Tricep Extension',
+        defaultWeight: 30,
+        defaultReps: '3 × 10',
+        rest: '60s',
+        cue: 'Keep elbows tucked steady; press smoothly to full extension without shrugging; exhale on effort.'
+      }
+    ];
+
+    const COOLDOWN_ITEMS = [
+      { id: 'cd-chest', label: 'Doorway-style chest stretch (20–30 sec per side)', optional: false },
+      { id: 'cd-tricep', label: 'Overhead tricep stretch (20–30 sec per side)', optional: false },
+      { id: 'cd-hydro', label: 'Optional Hydro-Massage session to unwind upper back', optional: true }
+    ];
+
+    // Total required checkboxes: 1 elliptical + (5 machines * 3 sets) + 2 required stretches = 18
+    const TOTAL_STEPS = 1 + DEFAULT_MACHINES.length * 3 + COOLDOWN_ITEMS.filter(c => !c.optional).length;
+
+    // Default persisted state
+    function getDefaultState() {
+      const machines = {};
+      DEFAULT_MACHINES.forEach(m => {
+        machines[m.id] = {
+          weight: m.defaultWeight,
+          reps: m.defaultReps,
+          sets: [false, false, false]
+        };
+      });
+      return {
+        theme: window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
+        ellipticalDone: false,
+        machines,
+        cooldown: {
+          'cd-chest': false,
+          'cd-tricep': false,
+          'cd-hydro': false
+        },
+        lastCompleted: null
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        const fallback = getDefaultState();
+        // Merge safely in case schema evolves
+        return {
+          ...fallback,
+          ...parsed,
+          machines: { ...fallback.machines, ...(parsed.machines || {}) },
+          cooldown: { ...fallback.cooldown, ...(parsed.cooldown || {}) }
+        };
+      } catch (e) {
+        console.warn('Could not load saved workout state:', e);
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Could not save workout state:', e);
+      }
+    }
+
+    // =========================================================================
+    // WEB AUDIO BEEP (No external sound URLs)
+    // =========================================================================
+    function playBeep(times = 2) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        for (let i = 0; i < times; i++) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, ctx.currentTime + i * 0.25);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.25);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.25 + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.25);
+          osc.stop(ctx.currentTime + i * 0.25 + 0.2);
+        }
+      } catch (e) {
+        // Ignore if audio context is blocked
+      }
+    }
+
+    // =========================================================================
+    // RENDERING & PROGRESS
+    // =========================================================================
+    function applyTheme() {
+      if (state.theme === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+    }
+
+    function updateProgressUI() {
+      let completed = 0;
+      if (state.ellipticalDone) completed++;
+      DEFAULT_MACHINES.forEach(m => {
+        const ms = state.machines[m.id];
+        if (ms && Array.isArray(ms.sets)) {
+          ms.sets.forEach(done => { if (done) completed++; });
+        }
+      });
+      COOLDOWN_ITEMS.forEach(c => {
+        if (!c.optional && state.cooldown[c.id]) completed++;
+      });
+
+      const pct = Math.min(100, Math.round((completed / TOTAL_STEPS) * 100));
+      document.getElementById('progress-text').textContent = `${completed} / ${TOTAL_STEPS} steps complete`;
+      document.getElementById('progress-percent').textContent = `${pct}%`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+
+      // Elliptical checkbox style
+      const elCheck = document.getElementById('elliptical-done');
+      const elLabel = document.getElementById('elliptical-check-label');
+      elCheck.checked = !!state.ellipticalDone;
+      if (state.ellipticalDone) {
+        elLabel.className = 'flex items-center gap-2.5 cursor-pointer select-none px-3.5 py-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 transition';
+      } else {
+        elLabel.className = 'flex items-center gap-2.5 cursor-pointer select-none px-3.5 py-2 rounded-xl border-2 border-slate-200 dark:border-slate-700 hover:border-pf-purple text-slate-700 dark:text-slate-200 transition';
+      }
+
+      // Completion banner
+      const banner = document.getElementById('complete-banner');
+      const badge = document.getElementById('last-completed-badge');
+      if (completed === TOTAL_STEPS) {
+        if (!state.lastCompleted) {
+          state.lastCompleted = new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+          saveState();
+        }
+        banner.classList.remove('hidden');
+        document.getElementById('complete-timestamp').textContent = `Logged: ${state.lastCompleted}`;
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      if (state.lastCompleted) {
+        badge.textContent = `Last completed: ${state.lastCompleted}`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function renderMachines() {
+      const container = document.getElementById('machines-list');
+      container.innerHTML = '';
+
+      DEFAULT_MACHINES.forEach(m => {
+        const ms = state.machines[m.id];
+        const allSetsDone = ms.sets.every(Boolean);
+
+        const card = document.createElement('article');
+        card.className = `rounded-2xl bg-white dark:bg-slate-900 border transition shadow-sm p-5 ${
+          allSetsDone
+            ? 'border-emerald-400 dark:border-emerald-600/70'
+            : 'border-slate-200 dark:border-slate-800'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 ${
+                allSetsDone
+                  ? 'bg-emerald-500 text-white'
+                  : 'bg-pf-purple text-pf-gold'
+              }">
+                ${allSetsDone ? '✓' : m.order}
+              </div>
+              <div>
+                <h3 class="text-lg font-bold leading-snug ${allSetsDone ? 'line-through text-slate-400 dark:text-slate-500' : ''}">
+                  ${m.name}
+                </h3>
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 mt-0.5">
+                  Rest: <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${m.rest}</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Editable Weight & Reps -->
+            <div class="flex items-center gap-2">
+              <label class="flex items-center gap-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5">
+                <input type="number" inputmode="decimal" min="0" step="5" value="${ms.weight}"
+                  data-machine-weight="${m.id}"
+                  aria-label="${m.name} weight in lbs"
+                  class="w-12 bg-transparent text-right text-sm font-bold focus:outline-none text-pf-purple dark:text-pf-gold" />
+                <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">lbs</span>
+              </label>
+              <input type="text" value="${ms.reps}"
+                data-machine-reps="${m.id}"
+                aria-label="${m.name} target reps"
+                class="w-20 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 text-center text-sm font-bold focus:outline-none focus:border-pf-purple" />
+            </div>
+          </div>
+
+          <!-- 3 Large Tappable Set Checkboxes -->
+          <div class="grid grid-cols-3 gap-2.5 mb-3.5">
+            ${[0, 1, 2].map(idx => {
+              const checked = !!ms.sets[idx];
+              return `
+                <button type="button"
+                  data-machine-set="${m.id}" data-set-idx="${idx}"
+                  aria-pressed="${checked}"
+                  class="py-3 px-2 rounded-xl border-2 font-bold text-sm flex items-center justify-center gap-2 transition active:scale-95 ${
+                    checked
+                      ? 'bg-pf-purple border-pf-purple text-white shadow-sm line-through decoration-white/70'
+                      : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 hover:border-pf-purple text-slate-800 dark:text-slate-100'
+                  }">
+                  <span class="w-4 h-4 rounded-full border flex items-center justify-center text-[10px] ${
+                    checked ? 'border-pf-gold bg-pf-gold text-slate-950 no-underline' : 'border-slate-400 dark:border-slate-500'
+                  }">
+                    ${checked ? '✓' : ''}
+                  </span>
+                  <span>Set ${idx + 1}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Concise Form & L4 Cue -->
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-slate-800/50 rounded-xl px-3.5 py-2.5 border border-slate-100 dark:border-slate-800">
+            <strong class="text-pf-purple dark:text-purple-300">Cue:</strong> ${m.cue}
+          </p>
+        `;
+
+        container.appendChild(card);
+      });
+
+      // Attach listeners for set buttons
+      container.querySelectorAll('[data-machine-set]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.machineSet;
+          const idx = parseInt(btn.dataset.setIdx, 10);
+          state.machines[id].sets[idx] = !state.machines[id].sets[idx];
+          saveState();
+          renderMachines();
+          updateProgressUI();
+        });
+      });
+
+      // Attach listeners for weight edits
+      container.querySelectorAll('[data-machine-weight]').forEach(input => {
+        input.addEventListener('change', () => {
+          const id = input.dataset.machineWeight;
+          state.machines[id].weight = input.value;
+          saveState();
+        });
+      });
+
+      // Attach listeners for reps edits
+      container.querySelectorAll('[data-machine-reps]').forEach(input => {
+        input.addEventListener('change', () => {
+          const id = input.dataset.machineReps;
+          state.machines[id].reps = input.value;
+          saveState();
+        });
+      });
+    }
+
+    function renderCooldown() {
+      const container = document.getElementById('cooldown-list');
+      container.innerHTML = '';
+
+      COOLDOWN_ITEMS.forEach(item => {
+        const checked = !!state.cooldown[item.id];
+        const label = document.createElement('label');
+        label.className = `flex items-center gap-3 p-3.5 rounded-xl border-2 cursor-pointer select-none transition ${
+          checked
+            ? 'border-emerald-400 bg-emerald-50/70 dark:bg-emerald-950/30 dark:border-emerald-700'
+            : 'border-slate-200 dark:border-slate-800 hover:border-pf-purple bg-slate-50/50 dark:bg-slate-800/40'
+        }`;
+        label.innerHTML = `
+          <input type="checkbox" data-cooldown-id="${item.id}" ${checked ? 'checked' : ''}
+            class="w-5 h-5 accent-pf-purple rounded cursor-pointer shrink-0" />
+          <span class="text-sm font-medium flex-1 ${checked ? 'line-through text-slate-500 dark:text-slate-400' : 'text-slate-800 dark:text-slate-100'}">
+            ${item.label}
+          </span>
+          ${item.optional ? '<span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">Bonus</span>' : ''}
+        `;
+        container.appendChild(label);
+      });
+
+      container.querySelectorAll('[data-cooldown-id]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          state.cooldown[cb.dataset.cooldownId] = cb.checked;
+          saveState();
+          renderCooldown();
+          updateProgressUI();
+        });
+      });
+    }
+
+    // =========================================================================
+    // TIMERS (Elliptical & Rest)
+    // =========================================================================
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // Elliptical Timer
+    let ellipticalDuration = 1200; // 20:00 default
+    let ellipticalRemaining = 1200;
+    let ellipticalInterval = null;
+
+    function updateEllipticalDisplay() {
+      document.getElementById('elliptical-display').textContent = formatTime(ellipticalRemaining);
+    }
+
+    function stopEllipticalTimer() {
+      if (ellipticalInterval) {
+        clearInterval(ellipticalInterval);
+        ellipticalInterval = null;
+      }
+      document.getElementById('elliptical-start-pause').textContent = 'Start';
+    }
+
+    document.getElementById('elliptical-start-pause').addEventListener('click', () => {
+      if (ellipticalInterval) {
+        stopEllipticalTimer();
+      } else {
+        if (ellipticalRemaining <= 0) ellipticalRemaining = ellipticalDuration;
+        document.getElementById('elliptical-start-pause').textContent = 'Pause';
+        ellipticalInterval = setInterval(() => {
+          ellipticalRemaining--;
+          updateEllipticalDisplay();
+          if (ellipticalRemaining <= 0) {
+            stopEllipticalTimer();
+            playBeep(3);
+            const card = document.getElementById('elliptical-timer-card');
+            card.classList.remove('timer-flash');
+            void card.offsetWidth;
+            card.classList.add('timer-flash');
+          }
+        }, 1000);
+      }
+    });
+
+    document.getElementById('elliptical-reset').addEventListener('click', () => {
+      stopEllipticalTimer();
+      ellipticalRemaining = ellipticalDuration;
+      updateEllipticalDisplay();
+    });
+
+    document.querySelectorAll('.elliptical-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        stopEllipticalTimer();
+        ellipticalDuration = parseInt(btn.dataset.ellipticalPreset, 10);
+        ellipticalRemaining = ellipticalDuration;
+        updateEllipticalDisplay();
+        document.querySelectorAll('.elliptical-preset').forEach(b => {
+          b.className = 'elliptical-preset text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600 transition';
+        });
+        btn.className = 'elliptical-preset text-xs font-semibold px-2.5 py-1 rounded-lg bg-pf-purple text-white transition';
+      });
+    });
+
+    // Rest Timer
+    let restDuration = 60;
+    let restRemaining = 60;
+    let restInterval = null;
+
+    function updateRestDisplay() {
+      document.getElementById('rest-display').textContent = formatTime(restRemaining);
+    }
+
+    function stopRestTimer() {
+      if (restInterval) {
+        clearInterval(restInterval);
+        restInterval = null;
+      }
+      document.getElementById('rest-start-pause').textContent = 'Start';
+    }
+
+    function startRestCountdown() {
+      if (restRemaining <= 0) restRemaining = restDuration;
+      document.getElementById('rest-start-pause').textContent = 'Pause';
+      restInterval = setInterval(() => {
+        restRemaining--;
+        updateRestDisplay();
+        if (restRemaining <= 0) {
+          stopRestTimer();
+          playBeep(2);
+          const card = document.getElementById('rest-timer-card');
+          card.classList.remove('timer-flash');
+          void card.offsetWidth;
+          card.classList.add('timer-flash');
+        }
+      }, 1000);
+    }
+
+    document.getElementById('rest-start-pause').addEventListener('click', () => {
+      if (restInterval) {
+        stopRestTimer();
+      } else {
+        startRestCountdown();
+      }
+    });
+
+    document.getElementById('rest-reset').addEventListener('click', () => {
+      stopRestTimer();
+      restRemaining = restDuration;
+      updateRestDisplay();
+    });
+
+    document.querySelectorAll('.rest-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        stopRestTimer();
+        restDuration = parseInt(btn.dataset.restPreset, 10);
+        restRemaining = restDuration;
+        updateRestDisplay();
+        document.querySelectorAll('.rest-preset').forEach(b => {
+          b.className = 'rest-preset px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white transition';
+        });
+        btn.className = 'rest-preset px-3 py-1.5 rounded-lg text-xs font-bold bg-pf-purple hover:bg-pf-purpleLight text-white transition';
+        startRestCountdown();
+      });
+    });
+
+    // =========================================================================
+    // MISC INTERACTIONS
+    // =========================================================================
+    // Theme toggle
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    });
+
+    // Elliptical checkbox
+    document.getElementById('elliptical-done').addEventListener('change', (e) => {
+      state.ellipticalDone = e.target.checked;
+      saveState();
+      updateProgressUI();
+    });
+
+    // L4 Safety accordion toggle
+    const l4Btn = document.getElementById('l4-toggle-btn');
+    const l4Content = document.getElementById('l4-content');
+    const l4Chevron = document.getElementById('l4-chevron');
+    l4Btn.addEventListener('click', () => {
+      const isHidden = l4Content.classList.toggle('hidden');
+      l4Btn.setAttribute('aria-expanded', String(!isHidden));
+      l4Chevron.classList.toggle('rotate-180', !isHidden);
+    });
+
+    // Reset Workout modal
+    const resetModal = document.getElementById('reset-modal');
+    document.getElementById('reset-workout-btn').addEventListener('click', () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    });
+    document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+    document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+      state.ellipticalDone = false;
+      DEFAULT_MACHINES.forEach(m => {
+        state.machines[m.id].sets = [false, false, false];
+      });
+      COOLDOWN_ITEMS.forEach(c => {
+        state.cooldown[c.id] = false;
+      });
+      state.lastCompleted = null;
+      saveState();
+      stopEllipticalTimer();
+      stopRestTimer();
+      ellipticalRemaining = ellipticalDuration;
+      restRemaining = restDuration;
+      updateEllipticalDisplay();
+      updateRestDisplay();
+      renderMachines();
+      renderCooldown();
+      updateProgressUI();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    });
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    applyTheme();
+    renderMachines();
+    renderCooldown();
+    updateProgressUI();
+  </script>
+</body>
+</html>
